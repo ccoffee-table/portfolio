@@ -1,162 +1,146 @@
-@import url('https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200..900&display=swap');
-
+/* ==========================================================
+   SETTINGS: change these and everything else follows
+   ========================================================== */
 :root {
-    --sidebar-width: 12vw;
-    --background-color: #414141;
-    --border-color: #000000;
-    --font-color: #9D9D9D;
-    --font-hover: #ff0000;
+  /* grid */
+  --columns: 7; 
+  --gap: 8px;           /* space between columns and rows */
+  --margin: 24px;        /* margin on all four sides */
+
+  --bg-color: #e4e4e4;  /* background color of the page */
+  --text-color: #695e88;     /* default text color */
+ 
+  /* override these if you want different margins per axis */
+  --margin-x: var(--margin);   /* left and right */
+  --margin-y: var(--margin);   /* top and bottom */
+
+
+  --font: "Crimson Pro", Georgia, serif;
+  --font-size: 1.5rem;
+  --weight: 400;
+}
+ 
+/* ==========================================================
+   BASE
+   ========================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-/* Border Frame
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border: 30px solid var(--border-color);
-    pointer-events: none; 
-    z-index: 1; 
-}
-*/
+html { overflow-y: scroll; }
 
 body {
-    font-family: Vida; src: url('fonts/VIDA-REGULAR.OTF'); /* "Zalando Sans Expanded", sans-serif; */
-    display: flex;
-    background: var(--background-color);
+  background-color: var(--bg-color);
+  margin: 0;
+  padding: var(--margin-y) var(--margin-x);
+  font-family: var(--font);
+  font-size: var(--font-size);
+  color: var(--text-color);
+  line-height: 1.5;
 }
-
-/* Sidebar Navigation */
-.sidebar {
-    position: fixed;
-    padding: 60px
-}
-
-.nav-header img {
-    width: 100px;
-    border: #e6e6e6 2px solid;
-}
-
-.nav-header a {
-    font-size: 24px;
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--font-color);
-}
-
-.nav-links {
-    list-style: none;
-}
-
-.nav-links a {
-    display: block;
-    color: var(--font-color);
-    text-decoration: none;
-}
-
-.nav-links a:hover {
-    transition: all 0.5s;
-    color: var(--font-hover);
-}
-
-
-/* Index Page */
-
-.index-content {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    color: #ffffff;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-    font-size: 24px;
-}
-
-body.index {
-    color: var(--font-color);
-    height: 100vh;
-    background-color: #2f3d7e;
-}
-
-/* Main Content Area */
-
-.content {
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.content h1 {
-    font-size: 42px;
-    margin-bottom: 10px;
-    font-weight: 600;
-}
-
-.content p {
-    line-height: 1.7;
-    color: var(--font-color);
-    margin-bottom: 30px;
-}
-
-.grid-2,
-.grid-3,
-.grid-4 {
-    display: grid;
-    gap: 10px;
-}
-
-.grid-2 {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-.grid-3 {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.grid-4 {
-    grid-template-columns: repeat(4, 1fr);
-}
-.grid-hero {
-    width: 100vw;
-    height: 100vh;
-}
-
-.grid-hero img {
-    object-fit: cover;
-    width: 100%;
-    max-height: 100%;
-}
-
-.grid-single img,
-.grid-2 img,
-.grid-3 img,
-.grid-4 img {
-    max-width: 100%;
+ 
+/* ==========================================================
+   THE GRID (the nav uses the same columns, gap and items)
+   ========================================================== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
 
 }
-
-.footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: var(--border-color);
-    height: 120px;
-    padding: 20px;
-    z-index: 100;
+ 
+.grid {
+  padding-top: var(--content-offset);
+  min-height: calc(100vh - 2 * var(--margin-y));
+  align-content: start;
+  gap: var(--gap);
+}
+ 
+/* ==========================================================
+   ITEMS: placement and alignment, set per item in the HTML:
+   <div style="--col: 2; --span: 2; --x: right">
+ 
+   --col    column to start in. Default: next free spot.
+            Negative counts from the right edge, so
+            --col: -3 with --span: 2 is always the last two
+            columns, however many there are.
+   --span   how many columns to take up. Default: 1
+   --x      left | center | right | stretch   (default: stretch)
+   --y      start | center | end | stretch    (default: stretch)
+ 
+   Leave any of them out to get the default.
+   ========================================================== */
+.grid > *,
+.nav > * {
+  grid-column: var(--col, auto) / span var(--span, 1);
+  justify-self: var(--x, stretch);
+  align-self: var(--y, stretch);
+}
+ 
+/* the one class: always every column, however many there are */
+.full {
+  grid-column: 1 / -1;
+}
+ 
+/* IMAGES placed directly in the grid: fill the columns they span,
+   keep their proportions, and sit at the top of their row.
+   --col, --span and --x work as normal. For a natural-size image
+   you can position, add width: auto to its style attribute. */
+.grid > img, .grid > video {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  align-self: var(--y, start);
+  min-height: 100%;
+  object-fit: cover;
 }
 
-.footer .date {
-    color: var(--font-color);
-
-    font-weight: 600;
-    font-size: 30px;
-    padding-left: 33.333vw;
+.nav {
+  --col: 1;
+  position: fixed;          /* use absolute to scroll away with the page */
+  top: var(--nav-top);
+  left: var(--margin-x);
+  right: var(--margin-x);
+  z-index: 100;
+  pointer-events: none;     /* clicks pass through the empty parts */
 }
+ 
+.nav > * {
+  --col: 1;
+  pointer-events: auto;     /* ...but the links themselves stay clickable */
+  justify-self: var(--x, start);   /* shrink to the text, so no wide hit areas */
+  align-self: var(--y, start);
+  color: inherit;
+  text-decoration: none;
+}
+ 
+.nav > a:hover {
+  text-decoration: underline;
+  
+}
+ 
+ 
+/* ==========================================================
+   GRID OVERLAY: press G to toggle (see grid.js)
+   Blue = margins, red = columns
+   ========================================================== */
+body.show-grid::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+ 
+  /* the margins, drawn as a tinted border */
+  border-style: solid;
+  border-color: rgb(0 0 255 / 0.08);
+  border-width: var(--margin-y) var(--margin-x);
+ 
+  /* the columns, drawn inside it */
+  --col-width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+  background: repeating-linear-gradient(to right,
+    rgb(255 0 0 / 0.12) 0 var(--col-width),
+    transparent var(--col-width) calc(var(--col-width) + var(--gap))) padding-box;
+}
+ 
