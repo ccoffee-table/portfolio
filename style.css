@@ -1,37 +1,6 @@
-<<<<<<< HEAD
 /* ==========================================================
    SETTINGS: change these and everything else follows
    ========================================================== */
-=======
-@font-face {
-    font-family: 'Vida';
-    src: url('fonts/VIDA-REGULAR.OTF') format('opentype');
-    font-weight: 400;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: 'Vida';
-    src: url('fonts/VIDA-BOLD.OTF') format('opentype');
-    font-weight: 700;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: 'Vida';
-    src: url('fonts/VIDA-LIGHT.OTF') format('opentype');
-    font-weight: 300;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: 'Vida';
-    src: url('fonts/VIDA-ITALIC.OTF') format('opentype');
-    font-weight: 400;
-    font-style: italic;
-}
-
->>>>>>> 190548373f065061f4452fa6d00a76e010add0c6
 :root {
   /* grid */
   --columns: 7; 
@@ -60,7 +29,6 @@
   box-sizing: border-box;
 }
 
-<<<<<<< HEAD
 html { overflow-y: scroll; }
 
 body {
@@ -79,131 +47,6 @@ body {
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--columns), 1fr);
-=======
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Vida', sans-serif;
-    display: flex;
-    background: var(--background-color);
-}
-body h1 {
-    font-weight: 400;}
-
-/* Sidebar Navigation */
-.sidebar {
-    position: fixed;
-    padding: 60px
-}
-
-.nav-header img {
-    width: 100px;
-    border: #e6e6e6 2px solid;
-}
-
-.nav-header a {
-    font-size: 24px;
-    font-weight: 100;
-    text-decoration: none;
-    color: var(--font-color);
-}
-
-.nav-links {
-    list-style: none;
-}
-
-.nav-links a {
-    display: block;
-    color: var(--font-color);
-    text-decoration: none;
-}
-
-.nav-links a:hover {
-    transition: all 0.5s;
-    color: var(--font-hover);
-}
-
-
-/* Index Page */
-
-.index-content {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    color: #ffffff;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-    font-size: 24px;
-    font-weight: 100;
-}
-
-body.index {
-    color: var(--font-color);
-    height: 100vh;
-    background-color: #2f3d7e;
-}
-
-/* Main Content Area */
-
-.content {
-    margin-left: auto;
-    margin-right: auto;
-    padding: 40px;
-}
-
-.content h1 {
-    font-size: 42px;
-    margin-bottom: 10px;
-    font-weight: 100;
-}
-
-.content p {
-    line-height: 1.7;
-    color: var(--font-color);
-    margin-bottom: 30px;
-    font-size: 36px;
-}
-
-.grid-2,
-.grid-3,
-.grid-4 {
-    display: grid;
-    gap: 10px;
-}
-
-.grid-2 {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-.grid-3 {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.grid-4 {
-    grid-template-columns: repeat(4, 1fr);
-}
-.grid-hero {
-    width: 100vw;
-    height: 100vh;
-}
-
-.grid-hero img {
-    object-fit: cover;
-    width: 100%;
-    max-height: 100%;
-}
-
-.grid-single img,
-.grid-2 img,
-.grid-3 img,
-.grid-4 img {
-    max-width: 100%;
->>>>>>> 190548373f065061f4452fa6d00a76e010add0c6
 
 }
  
@@ -253,7 +96,6 @@ body.index {
   object-fit: cover;
 }
 
-<<<<<<< HEAD
 .nav {
   --col: 1;
   position: fixed;          /* use absolute to scroll away with the page */
@@ -302,12 +144,3 @@ body.show-grid::before {
     transparent var(--col-width) calc(var(--col-width) + var(--gap))) padding-box;
 }
  
-=======
-.footer .date {
-    color: var(--font-color);
-
-    font-weight: 100;
-    font-size: 30px;
-    padding-left: 33.333vw;
-}
->>>>>>> 190548373f065061f4452fa6d00a76e010add0c6
