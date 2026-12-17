@@ -1,6 +1,3 @@
-/* ==========================================================
-   SETTINGS: change these and everything else follows
-   ========================================================== */
 :root {
   /* grid */
   --columns: 7; 
@@ -9,8 +6,7 @@
 
   --bg-color: #e4e4e4;  /* background color of the page */
   --text-color: #695e88;     /* default text color */
- 
-  /* override these if you want different margins per axis */
+
   --margin-x: var(--margin);   /* left and right */
   --margin-y: var(--margin);   /* top and bottom */
 
@@ -20,9 +16,7 @@
   --weight: 400;
 }
  
-/* ==========================================================
-   BASE
-   ========================================================== */
+
 *,
 *::before,
 *::after {
@@ -40,10 +34,7 @@ body {
   color: var(--text-color);
   line-height: 1.5;
 }
- 
-/* ==========================================================
-   THE GRID (the nav uses the same columns, gap and items)
-   ========================================================== */
+
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--columns), 1fr);
@@ -56,21 +47,7 @@ body {
   align-content: start;
   gap: var(--gap);
 }
- 
-/* ==========================================================
-   ITEMS: placement and alignment, set per item in the HTML:
-   <div style="--col: 2; --span: 2; --x: right">
- 
-   --col    column to start in. Default: next free spot.
-            Negative counts from the right edge, so
-            --col: -3 with --span: 2 is always the last two
-            columns, however many there are.
-   --span   how many columns to take up. Default: 1
-   --x      left | center | right | stretch   (default: stretch)
-   --y      start | center | end | stretch    (default: stretch)
- 
-   Leave any of them out to get the default.
-   ========================================================== */
+
 .grid > *,
 .nav > * {
   grid-column: var(--col, auto) / span var(--span, 1);
@@ -78,15 +55,9 @@ body {
   align-self: var(--y, stretch);
 }
  
-/* the one class: always every column, however many there are */
 .full {
   grid-column: 1 / -1;
 }
- 
-/* IMAGES placed directly in the grid: fill the columns they span,
-   keep their proportions, and sit at the top of their row.
-   --col, --span and --x work as normal. For a natural-size image
-   you can position, add width: auto to its style attribute. */
 .grid > img, .grid > video {
   width: 100%;
   max-width: 100%;
@@ -97,12 +68,12 @@ body {
 }
 
 .nav {
-  position: fixed;          /* use absolute to scroll away with the page */
+  position: fixed;          
   top: var(--nav-top);
   left: var(--margin-x);
   right: var(--margin-x);
   z-index: 100;
-  pointer-events: none;     /* clicks pass through the empty parts */
+  pointer-events: none; 
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -111,8 +82,8 @@ body {
  
 .nav > * {
   --col: 1;
-  pointer-events: auto;     /* ...but the links themselves stay clickable */
-  justify-self: var(--x, start);   /* shrink to the text, so no wide hit areas */
+  pointer-events: auto; 
+  justify-self: var(--x, start); 
   align-self: var(--y, start);
   color: inherit;
   text-decoration: none;
@@ -124,27 +95,21 @@ body {
 }
 
 .nav > .nav-home {
-  font-size: 1.3em;
-  font-weight: 600;
+  font-size: 1em;
 }
 
 .nav > .nav-heading {
-  margin-top: 0.75rem;
-  font-size: 0.7em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.65;
-  pointer-events: none;
+  margin-top: 2rem;
+  font-size: 0.875em;
 }
 
 .nav > .nav-about {
-  margin-top: 0.75rem;
+  margin-top: 2rem;
 }
  
  
 /* ==========================================================
-   GRID OVERLAY: press G to toggle (see grid.js)
-   Blue = margins, red = columns
+   GRID OVERLAY - to delet
    ========================================================== */
 body.show-grid::before {
   content: "";
@@ -153,12 +118,10 @@ body.show-grid::before {
   z-index: 9999;
   pointer-events: none;
  
-  /* the margins, drawn as a tinted border */
   border-style: solid;
   border-color: rgb(0 0 255 / 0.08);
   border-width: var(--margin-y) var(--margin-x);
  
-  /* the columns, drawn inside it */
   --col-width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
   background: repeating-linear-gradient(to right,
     rgb(255 0 0 / 0.12) 0 var(--col-width),
