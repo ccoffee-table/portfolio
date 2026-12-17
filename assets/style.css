@@ -97,13 +97,16 @@ body {
 }
 
 .nav {
-  --col: 1;
   position: fixed;          /* use absolute to scroll away with the page */
   top: var(--nav-top);
   left: var(--margin-x);
   right: var(--margin-x);
   z-index: 100;
   pointer-events: none;     /* clicks pass through the empty parts */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
 }
  
 .nav > * {
