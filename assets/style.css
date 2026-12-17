@@ -1,10 +1,10 @@
 :root {
   /* grid */
-  --columns: 7; 
+  --columns: 10; 
   --gap: 8px;           /* space between columns and rows */
-  --margin: 24px;        /* margin on all four sides */
+  --margin: 32px;        /* margin on all four sides */
 
-  --bg-color: #e4e4e4;  /* background color of the page */
+  --bg-color: #ece4e4;  /* background color of the page */
   --text-color: #695e88;     /* default text color */
 
   --margin-x: var(--margin);   /* left and right */
@@ -105,6 +105,41 @@ body {
 
 .nav > .nav-about {
   margin-top: 2rem;
+}
+
+.nav > .nav-sketchbook {
+  position: fixed;
+  left: var(--margin-x);
+  bottom: var(--margin-y);
+}
+
+.sketchbook {
+  --sketchbook-image-max: 750px;
+  --sketchbook-gap-min: 80px;
+  --sketchbook-gap-max: 200px;
+
+  /* Any CSS angle works here: 3deg, 0.05rad, calc(...), etc. */
+  --sketchbook-rotation-max: 3deg;
+
+  position: relative;
+  width: 100%;
+}
+
+.sketchbook img,
+.sketchbook video {
+  position: absolute;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(var(--sketchbook-image-max), 100%);
+  max-height: var(--sketchbook-image-max);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.sketchbook.is-ready img,
+.sketchbook.is-ready video {
+  opacity: 1;
 }
  
  

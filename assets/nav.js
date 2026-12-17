@@ -58,4 +58,5 @@
   });
 
   addLink("About", "#about", "nav-about");
+  addLink("Sketchbook", new URL("sketchbook/", root).href, "nav-sketchbook");
 })();
