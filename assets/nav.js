@@ -19,10 +19,11 @@
     {
       title: "Clothes",
       projects: [
-        ["Blue Jeans", "projects/clothes/blue-jeans/"],
+        ["Blue jeans", "projects/clothes/blue-jeans/"],
         ["Broadfall pants", "projects/clothes/broadfall/"],
         ["Stonewashed jeans", "projects/clothes/stonewashed-jeans/"],
-        ["Grey Trousers", "projects/clothes/grey-trousers/"],
+        ["Grey trousers", "projects/clothes/grey-trousers/"],
+        ["Denim jacket", "projects/clothes/denim-jacket/"],
       ],
     },
   ];
