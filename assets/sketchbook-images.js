@@ -9,6 +9,12 @@ window.SKETCHBOOK_GROUPS = [
     ]
   },
   {
+    "key": "boofhead",
+    "files": [
+      "boofhead.gif"
+    ]
+  },
+  {
     "key": "cosmo-police",
     "files": [
       "cosmo-police.png"
@@ -34,6 +40,12 @@ window.SKETCHBOOK_GROUPS = [
     "key": "incorporate-party",
     "files": [
       "incorporate-party.gif"
+    ]
+  },
+  {
+    "key": "ingrid",
+    "files": [
+      "ingrid.webp"
     ]
   },
   {
