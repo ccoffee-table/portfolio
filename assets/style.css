@@ -114,8 +114,8 @@ body {
 }
 
 .sketchbook {
-  --sketchbook-image-max: 750px;
-  --sketchbook-gap-min: 80px;
+  --sketchbook-image-max: 600px;
+  --sketchbook-gap-min: 60px;
   --sketchbook-gap-max: 200px;
 
   /* Any CSS angle works here: 3deg, 0.05rad, calc(...), etc. */

@@ -2,399 +2,252 @@
   const container = document.querySelector(".sketchbook");
   if (!container) return;
 
-  const root = new URL("../", document.currentScript.src);
-  const imageBase = new URL("sketchbook/", root);
-  const groupSpecs = Array.isArray(window.SKETCHBOOK_GROUPS)
-    ? window.SKETCHBOOK_GROUPS
+  const groups = Array.isArray(window.SKETCHBOOK_GROUPS)
+    ? [...window.SKETCHBOOK_GROUPS]
     : [];
-  if (!groupSpecs.length) return;
+  if (!groups.length) return;
 
-  const videoExtensions = new Set([".mp4", ".webm", ".mov", ".m4v"]);
-  const nearAttemptLimit = 900;
-  const growAttemptLimit = 500;
+  const imageBase = new URL("../sketchbook/", document.currentScript.src);
+  const videoFile = /\.(mp4|webm|mov|m4v)$/i;
+  const parallelGroups = 4;
 
-  // A hidden element lets the browser resolve CSS lengths (px, %, vw, rem,
-  // calc(), etc.) to pixels. Percentages resolve against the page width.
-  const gapProbeFrame = document.createElement("div");
-  gapProbeFrame.setAttribute("aria-hidden", "true");
-  gapProbeFrame.style.cssText =
-    "position:fixed;left:0;top:0;width:100%;height:0;overflow:hidden;visibility:hidden;pointer-events:none;";
+  for (let i = groups.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [groups[i], groups[j]] = [groups[j], groups[i]];
+  }
 
-  const gapProbe = document.createElement("div");
-  gapProbe.style.cssText = "width:0;height:0;";
-  gapProbeFrame.append(gapProbe);
+  // Resolves any CSS length (px, vw, rem, clamp(), ...) to pixels.
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;height:0;";
+  container.style.position = "relative";
+  container.append(probe);
 
-  const angleProbe = document.createElement("div");
-  angleProbe.style.cssText = "width:0;height:0;";
-  gapProbeFrame.append(angleProbe);
-  container.append(gapProbeFrame);
-
-  const resolveGap = (value, fallback) => {
-    const cssValue = value.trim();
-    if (
-      !cssValue ||
-      (typeof CSS !== "undefined" && !CSS.supports("width", cssValue))
-    ) {
-      return fallback;
-    }
-
-    gapProbe.style.width = cssValue;
-    const pixels = parseFloat(getComputedStyle(gapProbe).width);
-    return Number.isFinite(pixels) ? pixels : fallback;
+  const cssPixels = (name, fallback) => {
+    probe.style.width = `var(${name}, ${fallback})`;
+    return probe.getBoundingClientRect().width;
   };
 
-  const getGapLimits = () => {
-    const computed = getComputedStyle(container);
-    const minGap = resolveGap(
-      computed.getPropertyValue("--sketchbook-gap-min"),
-      window.innerWidth * 0.001
-    );
-    const maxGap = resolveGap(
-      computed.getPropertyValue("--sketchbook-gap-max"),
-      window.innerWidth * 0.05
+  const bin = 4; // horizontal resolution of the height map, in px
+  const tries = 40; // random positions tested per item
+  let settings;
+  let skyline; // lowest occupied point in each 4px slice of the page
+  let owners; // which item is lowest in each slice
+  let previous = null;
+  let bottom = 0;
+  const placed = [];
+  let recent = []; // boxes of the last few items on the page
+
+  const reset = () => {
+    const width = container.clientWidth;
+    const minGap = cssPixels("--sketchbook-gap-min", "0.1vw");
+    const maxGap = Math.max(minGap, cssPixels("--sketchbook-gap-max", "5vw"));
+    const rotation = parseFloat(
+      getComputedStyle(container).getPropertyValue("--sketchbook-rotation-max")
     );
 
-    // Mixed units can invert the range at narrow viewport sizes.
-    return { minGap, maxGap: Math.max(minGap, maxGap) };
+    settings = {
+      width,
+      minGap,
+      maxGap,
+      rotation: Number.isFinite(rotation) ? rotation : 3,
+    };
+    skyline = new Float32Array(Math.ceil(width / bin) + 1);
+    owners = new Array(skyline.length);
+    previous = null;
+    recent = [];
+    bottom = 0;
   };
 
-  const resolveAngle = (value, fallback) => {
-    const cssValue = value.trim();
-    if (
-      !cssValue ||
-      (typeof CSS !== "undefined" &&
-        !CSS.supports("transform", `rotate(${cssValue})`))
-    ) {
-      return fallback;
+  // "Drops" an item at many random spots and keeps one of the best.
+  const place = (item) => {
+    const { width: pageWidth, minGap, maxGap, rotation } = settings;
+    const width = item.media.offsetWidth; // size comes from your CSS
+    const height = item.media.offsetHeight;
+    const angle = item.angleSeed * rotation;
+    const cos = Math.cos((angle * Math.PI) / 180);
+    const sin = Math.abs(Math.sin((angle * Math.PI) / 180));
+    const boxWidth = width * cos + height * sin;
+    const boxHeight = width * sin + height * cos;
+    const room = Math.max(0, pageWidth - boxWidth);
+    // Chosen once, before searching, so picking a spot can't favour small gaps.
+    const randomGap = () => minGap + Math.random() * (maxGap - minGap);
+    const gapX = randomGap();
+    const gapY = randomGap();
+    const near = previous && previous.group === item.group ? previous : null;
+
+    // Random spots, plus spots right beside recent items.
+    const candidates = [];
+    for (let i = 0; i < tries; i += 1) candidates.push(Math.random() * room);
+    for (const other of recent) {
+      candidates.push(other.x + other.width + gapX + bin);
+      candidates.push(other.x - boxWidth - gapX - bin);
     }
+    if (near) candidates.push(near.x);
 
-    angleProbe.style.transform = `rotate(${cssValue})`;
-    const transform = getComputedStyle(angleProbe).transform;
-    if (transform === "none") return 0;
-
-    const matrix = transform.match(/^matrix\(([^)]+)\)$/);
-    if (!matrix) return fallback;
-
-    const values = matrix[1].split(",").map(Number);
-    return Math.abs((Math.atan2(values[1], values[0]) * 180) / Math.PI);
-  };
-
-  const getRotationMax = () =>
-    resolveAngle(
-      getComputedStyle(container).getPropertyValue("--sketchbook-rotation-max"),
-      3
-    );
-
-  const shuffle = (items) => {
-    for (let i = items.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [items[i], items[j]] = [items[j], items[i]];
-    }
-    return items;
-  };
-
-  const humanize = (filename) =>
-    filename
-      .replace(/\.[^.]+$/, "")
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-
-  const loadMedia = (filename) => {
-    const extension = filename.slice(filename.lastIndexOf(".")).toLowerCase();
-    const isVideo = videoExtensions.has(extension);
-    const media = document.createElement(isVideo ? "video" : "img");
-    const label = humanize(filename);
-
-    if (isVideo) {
-      media.muted = true;
-      media.defaultMuted = true;
-      media.autoplay = true;
-      media.loop = true;
-      media.playsInline = true;
-      media.setAttribute("playsinline", "");
-      media.preload = "metadata";
-      media.setAttribute("aria-label", label);
-    } else {
-      media.alt = label;
-      media.draggable = false;
-    }
-
-    media.src = new URL(filename, imageBase).href;
-    container.append(media);
-
-    return new Promise((resolve) => {
-      if (isVideo) {
-        const finish = () => {
-          if (media.videoWidth > 0) {
-            resolve(media);
-          } else {
-            media.remove();
-            resolve(null);
-          }
-        };
-        if (media.readyState >= 1) {
-          finish();
-          return;
-        }
-        media.addEventListener("loadedmetadata", finish, { once: true });
-        media.addEventListener("error", () => {
-          media.remove();
-          resolve(null);
-        }, { once: true });
-        return;
-      }
-
-      if (media.complete) {
-        if (media.naturalWidth > 0) {
-          resolve(media);
-        } else {
-          media.remove();
-          resolve(null);
-        }
-        return;
-      }
-      media.addEventListener("load", () => resolve(media), { once: true });
-      media.addEventListener("error", () => {
-        media.remove();
-        resolve(null);
-      }, { once: true });
-    });
-  };
-
-  const groups = groupSpecs.map((group) => ({
-    key: group.key,
-    images: group.files.map((filename) => loadMedia(filename)),
-  }));
-
-  const layout = (loadedGroups) => {
-    const viewportWidth = window.innerWidth;
-    const { minGap, maxGap } = getGapLimits();
-    const rotationMax = getRotationMax();
-    const availableWidth = container.clientWidth;
-    const mediaState = new Map();
-    let maxItemHeight = 0;
-
-    for (const group of loadedGroups) {
-      for (const img of group.images) {
-        const angle = (Math.random() * 2 - 1) * rotationMax;
-        const radians = (angle * Math.PI) / 180;
-        const width = img.offsetWidth;
-        const height = img.offsetHeight;
-        const cos = Math.abs(Math.cos(radians));
-        const sin = Math.abs(Math.sin(radians));
-        const boxWidth = width * cos + height * sin;
-        const boxHeight = width * sin + height * cos;
-
-        mediaState.set(img, { angle, width, height, boxWidth, boxHeight });
-        maxItemHeight = Math.max(maxItemHeight, boxHeight);
-      }
-    }
-
-    const placed = [];
-
-    const clearsOtherImages = (x, y, width, height) =>
-      placed.every(
-        (other) =>
-          x + width + minGap <= other.x ||
-          other.x + other.width + minGap <= x ||
-          y + height + minGap <= other.y ||
-          other.y + other.height + minGap <= y
+    let best = null;
+    for (const candidate of candidates) {
+      const x = Math.min(room, Math.max(0, candidate));
+      const first = Math.max(0, Math.floor((x - gapX) / bin));
+      const last = Math.min(
+        skyline.length,
+        Math.ceil((x + boxWidth + gapX) / bin)
       );
 
-    const isNearImage = (x, y, width, height, other) =>
-      x < other.x + other.width + maxGap &&
-      x + width + maxGap > other.x &&
-      y < other.y + other.height + maxGap &&
-      y + height + maxGap > other.y;
-
-    const isNearAnyImage = (x, y, width, height) =>
-      placed.some((other) => isNearImage(x, y, width, height, other));
-
-    let pageHeight = Math.max(window.innerHeight, maxItemHeight);
-    let contentBottom = 0;
-
-    for (const group of loadedGroups) {
-      let previous = null;
-
-      for (const img of group.images) {
-        const { angle, width, height, boxWidth, boxHeight } =
-          mediaState.get(img);
-        let fallback = null;
-        let attempts = 0;
-        let targetOnly = Boolean(previous);
-        let failedGrowths = 0;
-
-        // Make room below the previous group member before sampling, so a
-        // chain is not cut off merely by the current page height.
-        if (previous) {
-          pageHeight = Math.max(
-            pageHeight,
-            previous.y + previous.height + boxHeight + maxGap
-          );
+      let floor = 0;
+      let sum = 0;
+      let support; // the item this one would sit under
+      for (let i = first; i < last; i += 1) {
+        if (skyline[i] > floor) {
+          floor = skyline[i];
+          support = owners[i];
         }
-
-        const place = (boxX, boxY) => {
-          img.style.left = `${boxX + (boxWidth - width) / 2}px`;
-          img.style.top = `${boxY + (boxHeight - height) / 2}px`;
-          img.style.transform = `rotate(${angle}deg)`;
-
-          const entry = {
-            img,
-            x: boxX,
-            y: boxY,
-            width: boxWidth,
-            height: boxHeight,
-            mediaHeight: height,
-          };
-          img._layoutBox = entry;
-          placed.push(entry);
-          contentBottom = Math.max(contentBottom, boxY + boxHeight);
-          return entry;
-        };
-
-        // Start each later multi-image group in a fresh band below the
-        // existing composition, so its chain has room to stay together.
-        if (!previous && group.images.length > 1 && placed.length) {
-          const gap = minGap + Math.random() * (maxGap - minGap);
-          const x = Math.random() * Math.max(0, availableWidth - boxWidth);
-          const y = contentBottom + gap;
-          pageHeight = Math.max(pageHeight, y + boxHeight);
-          previous = place(x, y);
-          continue;
-        }
-
-        while (true) {
-          if (attempts >= growAttemptLimit) {
-            attempts = 0;
-            fallback = null;
-            pageHeight += Math.max(160, viewportWidth * 0.12);
-
-            if (targetOnly) {
-              failedGrowths += 1;
-              if (failedGrowths >= 8) targetOnly = false;
-            }
-          }
-
-          let xMin = 0;
-          let xMax = Math.max(0, availableWidth - boxWidth);
-          let yMin = 0;
-          let yMax = Math.max(0, pageHeight - boxHeight);
-
-          // Group members target the previous image in their group.
-          // Full-page sampling is only used if three growth attempts fail.
-          if (targetOnly && previous) {
-            xMin = Math.max(0, previous.x - boxWidth - maxGap);
-            xMax = Math.min(xMax, previous.x + previous.width + maxGap);
-            yMin = Math.max(0, previous.y - boxHeight - maxGap);
-            yMax = Math.min(yMax, previous.y + previous.height + maxGap);
-          }
-
-          const x = xMin + Math.random() * Math.max(0, xMax - xMin);
-          const y = yMin + Math.random() * Math.max(0, yMax - yMin);
-          attempts += 1;
-
-          if (!clearsOtherImages(x, y, boxWidth, boxHeight)) continue;
-
-          let isNear = false;
-          if (!placed.length) {
-            isNear = true;
-          } else if (previous) {
-            isNear = isNearImage(x, y, boxWidth, boxHeight, previous);
-          } else {
-            isNear = isNearAnyImage(x, y, boxWidth, boxHeight);
-          }
-
-          if (isNear) {
-            previous = place(x, y);
-            break;
-          }
-
-          if (!fallback) fallback = { x, y };
-
-          if (attempts >= nearAttemptLimit && fallback) {
-            previous = place(fallback.x, fallback.y);
-            break;
-          }
-        }
+        sum += skyline[i];
       }
-    }
 
-    // Trim the empty space above the composition so the topmost image
-    // sits exactly against the page's top margin.
-    if (placed.length) {
-      const topEdge = Math.min(...placed.map((entry) => entry.y));
-      if (topEdge > 0) {
-        for (const entry of placed) {
-          entry.y -= topEdge;
-          const verticalOffset = (entry.height - entry.mediaHeight) / 2;
-          entry.img.style.top = `${entry.y + verticalOffset}px`;
-        }
-        contentBottom -= topEdge;
+      let y = floor ? floor + gapY : Math.random() * maxGap;
+      if (!recent.length) y = 0;
+      if (near) y = Math.max(y, near.y - boxHeight / 2);
+
+      // Prefer high up with little empty space underneath, plus some chance.
+      const hole = floor - sum / (last - first);
+      // 1 when centred under the item above (which reads as a column),
+      // falling to 0 once it's offset by 40% or more.
+      let aligned = 0;
+      if (support) {
+        const offset = Math.abs(x + boxWidth / 2 - support.centre);
+        aligned = Math.max(0, 1 - offset / (0.4 * boxWidth));
       }
+
+      let score =
+        floor +
+        hole * 0.5 +
+        aligned * maxGap * 2 +
+        Math.random() * maxGap * 2;
+
+      // Keep members of a group beside each other.
+      if (
+        near &&
+        (x > near.x + near.width + maxGap ||
+          x + boxWidth + maxGap < near.x ||
+          y > near.y + near.height + maxGap)
+      ) {
+        score += 1e7;
+      }
+
+      if (!best || score < best.score) best = { x, y, score };
     }
 
-    container.style.height = `${Math.ceil(contentBottom)}px`;
-  };
-
-  const groupsStayTogether = (loadedGroups) => {
-    const { maxGap } = getGapLimits();
-
-    return loadedGroups.every((group) =>
-      group.images.every((img, index) => {
-        if (index === 0) return true;
-
-        const previous = group.images[index - 1];
-        const currentBox = img._layoutBox;
-        const previousBox = previous._layoutBox;
-        if (!currentBox || !previousBox) return false;
-
-        return (
-          currentBox.x < previousBox.x + previousBox.width + maxGap &&
-          currentBox.x + currentBox.width + maxGap > previousBox.x &&
-          currentBox.y < previousBox.y + previousBox.height + maxGap &&
-          currentBox.y + currentBox.height + maxGap > previousBox.y
-        );
-      })
-    );
-  };
-
-  const layoutWithRetries = (loadedGroups) => {
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      layout(loadedGroups);
-      if (groupsStayTogether(loadedGroups)) break;
+    const { x, y } = best;
+    const box = { centre: x + boxWidth / 2 };
+    const end = Math.min(skyline.length, Math.ceil((x + boxWidth) / bin));
+    for (let i = Math.floor(x / bin); i < end; i += 1) {
+      skyline[i] = y + boxHeight;
+      owners[i] = box;
     }
-  };
 
-  (async () => {
-    const loadedGroups = (
-      await Promise.all(
-        groups.map(async (group) => ({
-          key: group.key,
-          images: (await Promise.all(group.images)).filter(Boolean),
-        }))
-      )
-    ).filter((group) => group.images.length);
-
-    if (!loadedGroups.length) return;
-
-    // Wait one frame so the CSS size caps have been applied before measuring.
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-
-    // Shuffle all groups, then place multi-image groups first so their
-    // members have room to stay together.
-    shuffle(loadedGroups);
-    loadedGroups.sort((a, b) => Number(b.images.length > 1) - Number(a.images.length > 1));
-
-    layoutWithRetries(loadedGroups);
-    container.classList.add("is-ready");
-
-    let resizeFrame = null;
-    window.addEventListener("resize", () => {
-      if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => {
-        resizeFrame = null;
-        layoutWithRetries(loadedGroups);
-      });
+    Object.assign(item.media.style, {
+      left: `${x + (boxWidth - width) / 2}px`,
+      top: `${y + (boxHeight - height) / 2}px`,
+      transform: `rotate(${angle}deg)`,
+      visibility: "visible",
     });
-  })();
+
+    recent = [...recent.slice(-11), { x, width: boxWidth }];
+    previous = { group: item.group, x, y, width: boxWidth, height: boxHeight };
+    bottom = Math.max(bottom, y + boxHeight);
+    container.style.height = `${Math.ceil(bottom)}px`;
+  };
+
+  // Videos only play (and keep downloading) while on or near the screen.
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) target.play().catch(() => {});
+        else target.pause();
+      }
+    },
+    { rootMargin: "200px" }
+  );
+
+  const loadMedia = (filename) =>
+    new Promise((resolve) => {
+      const isVideo = videoFile.test(filename);
+      const media = document.createElement(isVideo ? "video" : "img");
+      const label = filename
+        .replace(/\.[^.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+      media.style.position = "absolute";
+      media.style.left = media.style.top = "0";
+      media.style.visibility = "hidden";
+
+      if (isVideo) {
+        media.muted = media.defaultMuted = true;
+        media.loop = media.playsInline = true;
+        media.setAttribute("playsinline", "");
+        media.preload = "metadata";
+        media.setAttribute("aria-label", label);
+      } else {
+        media.alt = label;
+        media.draggable = false;
+        media.decoding = "async";
+      }
+
+      const fail = () => {
+        media.remove();
+        resolve(null);
+      };
+      media.addEventListener(
+        isVideo ? "loadedmetadata" : "load",
+        () => {
+          const w = isVideo ? media.videoWidth : media.naturalWidth;
+          const h = isVideo ? media.videoHeight : media.naturalHeight;
+          if (w && h) resolve({ media });
+          else fail();
+        },
+        { once: true }
+      );
+      media.addEventListener("error", fail, { once: true });
+
+      media.src = new URL(filename, imageBase).href;
+      container.append(media);
+    });
+
+  const loadNextGroup = async () => {
+    const spec = groups.shift();
+    if (!spec) return;
+
+    const loaded = await Promise.all(spec.files.map(loadMedia));
+
+    // Show this group now instead of waiting for everything else.
+    for (const result of loaded.filter(Boolean)) {
+      const item = {
+        ...result,
+        group: spec,
+        angleSeed: Math.random() * 2 - 1,
+      };
+      place(item);
+      placed.push(item);
+      if (item.media.tagName === "VIDEO") videoObserver.observe(item.media);
+    }
+
+    return loadNextGroup();
+  };
+
+  reset();
+  container.classList.add("is-ready");
+  for (let i = 0; i < parallelGroups; i += 1) loadNextGroup();
+
+  // Relayout only when the width changes (mobile browsers fire resize while
+  // scrolling).
+  let frame = null;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (container.clientWidth === settings.width) return;
+      reset();
+      placed.forEach(place);
+    });
+  });
 })();

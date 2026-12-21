@@ -4,7 +4,6 @@ window.SKETCHBOOK_GROUPS = [
     "key": "animals",
     "files": [
       "animals-01.gif",
-      "animals-02.mp4",
       "animals-02.webp"
     ]
   },
