@@ -5,19 +5,41 @@ window.SKETCHBOOK_GROUPS = [
     "files": [
       "animals-01.gif",
       "animals-02.webp"
-    ]
+    ],
+    "dimensions": {
+      "animals-01.gif": {
+        "width": 300,
+        "height": 525
+      },
+      "animals-02.webp": {
+        "width": 302,
+        "height": 301
+      }
+    }
   },
   {
     "key": "boofhead",
     "files": [
       "boofhead.gif"
-    ]
+    ],
+    "dimensions": {
+      "boofhead.gif": {
+        "width": 1600,
+        "height": 550
+      }
+    }
   },
   {
     "key": "cosmo-police",
     "files": [
       "cosmo-police.png"
-    ]
+    ],
+    "dimensions": {
+      "cosmo-police.png": {
+        "width": 1280,
+        "height": 890
+      }
+    }
   },
   {
     "key": "dark-diver",
@@ -27,62 +49,142 @@ window.SKETCHBOOK_GROUPS = [
       "dark-diver-03.webp",
       "dark-diver-04.webp",
       "dark-diver-05.webp"
-    ]
+    ],
+    "dimensions": {
+      "dark-diver-01.webp": {
+        "width": 1266,
+        "height": 950
+      },
+      "dark-diver-02.webp": {
+        "width": 1266,
+        "height": 950
+      },
+      "dark-diver-03.webp": {
+        "width": 1266,
+        "height": 950
+      },
+      "dark-diver-04.webp": {
+        "width": 1266,
+        "height": 950
+      },
+      "dark-diver-05.webp": {
+        "width": 150,
+        "height": 206
+      }
+    }
   },
   {
     "key": "dudley",
     "files": [
       "dudley.gif"
-    ]
+    ],
+    "dimensions": {
+      "dudley.gif": {
+        "width": 342,
+        "height": 354
+      }
+    }
   },
   {
     "key": "incorporate-party",
     "files": [
       "incorporate-party.gif"
-    ]
+    ],
+    "dimensions": {
+      "incorporate-party.gif": {
+        "width": 600,
+        "height": 314
+      }
+    }
   },
   {
     "key": "ingrid",
     "files": [
       "ingrid.webp"
-    ]
+    ],
+    "dimensions": {
+      "ingrid.webp": {
+        "width": 876,
+        "height": 1226
+      }
+    }
   },
   {
     "key": "letters-from-lockdown",
     "files": [
       "letters-from-lockdown.webp"
-    ]
+    ],
+    "dimensions": {
+      "letters-from-lockdown.webp": {
+        "width": 700,
+        "height": 990
+      }
+    }
   },
   {
     "key": "mamias",
     "files": [
       "mamias-01.webp",
       "mamias-02.webp"
-    ]
+    ],
+    "dimensions": {
+      "mamias-01.webp": {
+        "width": 1123,
+        "height": 325
+      },
+      "mamias-02.webp": {
+        "width": 230,
+        "height": 426
+      }
+    }
   },
   {
     "key": "mesh-iii",
     "files": [
       "mesh-iii.webp"
-    ]
+    ],
+    "dimensions": {
+      "mesh-iii.webp": {
+        "width": 700,
+        "height": 990
+      }
+    }
   },
   {
     "key": "pasteup",
     "files": [
       "pasteup.webp"
-    ]
+    ],
+    "dimensions": {
+      "pasteup.webp": {
+        "width": 675,
+        "height": 1019
+      }
+    }
   },
   {
     "key": "pc98",
     "files": [
       "pc98.webp"
-    ]
+    ],
+    "dimensions": {
+      "pc98.webp": {
+        "width": 363,
+        "height": 284
+      }
+    }
   },
   {
     "key": "runner",
     "files": [
       "runner.mp4"
-    ]
+    ],
+    "dimensions": {
+      "runner.mp4": {
+        "width": 382,
+        "height": 672
+      }
+    }
   },
   {
     "key": "sassy-tarot",
@@ -90,37 +192,85 @@ window.SKETCHBOOK_GROUPS = [
       "sassy-tarot-01.webp",
       "sassy-tarot-02.gif",
       "sassy-tarot-03.webp"
-    ]
+    ],
+    "dimensions": {
+      "sassy-tarot-01.webp": {
+        "width": 731,
+        "height": 546
+      },
+      "sassy-tarot-02.gif": {
+        "width": 500,
+        "height": 500
+      },
+      "sassy-tarot-03.webp": {
+        "width": 648,
+        "height": 916
+      }
+    }
   },
   {
     "key": "shmup",
     "files": [
       "shmup.gif"
-    ]
+    ],
+    "dimensions": {
+      "shmup.gif": {
+        "width": 320,
+        "height": 568
+      }
+    }
   },
   {
     "key": "soup-group",
     "files": [
       "soup-group.webp"
-    ]
+    ],
+    "dimensions": {
+      "soup-group.webp": {
+        "width": 700,
+        "height": 990
+      }
+    }
   },
   {
     "key": "speaking-of",
     "files": [
       "speaking-of.webp"
-    ]
+    ],
+    "dimensions": {
+      "speaking-of.webp": {
+        "width": 589,
+        "height": 829
+      }
+    }
   },
   {
     "key": "sword",
     "files": [
       "sword.gif"
-    ]
+    ],
+    "dimensions": {
+      "sword.gif": {
+        "width": 400,
+        "height": 500
+      }
+    }
   },
   {
     "key": "take-waters",
     "files": [
       "take-waters-01.webp",
       "take-waters-02.gif"
-    ]
+    ],
+    "dimensions": {
+      "take-waters-01.webp": {
+        "width": 700,
+        "height": 990
+      },
+      "take-waters-02.gif": {
+        "width": 700,
+        "height": 370
+      }
+    }
   }
 ];

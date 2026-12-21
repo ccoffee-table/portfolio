@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Regenerate assets/sketchbook-images.js from the sketchbook folder."""
+"""Regenerate assets/sketchbook-images.js from the sketchbook/media folder."""
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
-IMAGE_EXTENSIONS = {".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif", ".svg"}
-VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v"}
-MEDIA_EXTENSIONS = IMAGE_EXTENSIONS | VIDEO_EXTENSIONS
+from media_info import (
+    IMAGE_EXTENSIONS,
+    MEDIA_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    media_dimensions,
+)
+
 TRAILING_NUMBER = re.compile(r"[-_ ]+\d{1,3}$")
 
 
@@ -28,21 +33,41 @@ def group_key(path: Path) -> str:
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
-    sketchbook_dir = repo_root / "sketchbook"
+    media_dir = repo_root / "sketchbook" / "media"
     output_path = repo_root / "assets" / "sketchbook-images.js"
 
-    if not sketchbook_dir.is_dir():
-        raise SystemExit(f"Sketchbook folder not found: {sketchbook_dir}")
+    if not media_dir.is_dir():
+        raise SystemExit(f"Sketchbook media folder not found: {media_dir}")
 
     groups: dict[str, list[Path]] = {}
-    for path in sketchbook_dir.iterdir():
+    for path in media_dir.iterdir():
         if path.is_file() and path.suffix.lower() in MEDIA_EXTENSIONS:
             groups.setdefault(group_key(path), []).append(path)
 
     payload = []
     for key in sorted(groups, key=natural_key):
         files = sorted(groups[key], key=lambda path: natural_key(path.name))
-        payload.append({"key": key, "files": [path.name for path in files]})
+        dimensions = {}
+        for path in files:
+            size = media_dimensions(path)
+            if size is None:
+                print(
+                    f"Warning: could not read dimensions for {path.name}",
+                    file=sys.stderr,
+                )
+            else:
+                dimensions[path.name] = {
+                    "width": size[0],
+                    "height": size[1],
+                }
+
+        payload.append(
+            {
+                "key": key,
+                "files": [path.name for path in files],
+                "dimensions": dimensions,
+            }
+        )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(

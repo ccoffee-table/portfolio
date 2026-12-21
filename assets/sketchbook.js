@@ -7,7 +7,7 @@
     : [];
   if (!groups.length) return;
 
-  const imageBase = new URL("../sketchbook/", document.currentScript.src);
+  const imageBase = new URL("../sketchbook/media/", document.currentScript.src);
   const videoFile = /\.(mp4|webm|mov|m4v)$/i;
   const parallelGroups = 4;
 
@@ -169,75 +169,154 @@
     { rootMargin: "200px" }
   );
 
-  const loadMedia = (filename) =>
-    new Promise((resolve) => {
-      const isVideo = videoFile.test(filename);
-      const media = document.createElement(isVideo ? "video" : "img");
-      const label = filename
-        .replace(/\.[^.]+$/, "")
-        .replace(/[-_]+/g, " ")
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const labelFor = (filename) =>
+    filename
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+  const placeholderSource = (width, height) =>
+    `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"></svg>`
+    )}`;
+
+  const loadPlaceholder = (spec, filename) =>
+    new Promise((resolve) => {
+      const dimensions = spec.dimensions?.[filename];
+      if (!dimensions) {
+        console.warn(
+          `Missing dimensions for ${filename}; run the media update task.`
+        );
+        resolve(null);
+        return;
+      }
+
+      const media = document.createElement("img");
+      media.alt = "";
+      media.setAttribute("aria-hidden", "true");
+      media.draggable = false;
       media.style.position = "absolute";
       media.style.left = media.style.top = "0";
       media.style.visibility = "hidden";
 
-      if (isVideo) {
-        media.muted = media.defaultMuted = true;
-        media.loop = media.playsInline = true;
-        media.setAttribute("playsinline", "");
-        media.preload = "metadata";
-        media.setAttribute("aria-label", label);
-      } else {
-        media.alt = label;
-        media.draggable = false;
-        media.decoding = "async";
-      }
-
-      const fail = () => {
-        media.remove();
-        resolve(null);
-      };
       media.addEventListener(
-        isVideo ? "loadedmetadata" : "load",
+        "load",
         () => {
-          const w = isVideo ? media.videoWidth : media.naturalWidth;
-          const h = isVideo ? media.videoHeight : media.naturalHeight;
-          if (w && h) resolve({ media });
-          else fail();
+          resolve({
+            media,
+            filename,
+            group: spec,
+          });
         },
         { once: true }
       );
-      media.addEventListener("error", fail, { once: true });
+      media.addEventListener(
+        "error",
+        () => {
+          media.remove();
+          resolve(null);
+        },
+        { once: true }
+      );
 
-      media.src = new URL(filename, imageBase).href;
+      media.src = placeholderSource(dimensions.width, dimensions.height);
       container.append(media);
     });
 
-  const loadNextGroup = async () => {
-    const spec = groups.shift();
-    if (!spec) return;
+  const replacePlaceholder = (item, media) => {
+    media.style.cssText = item.media.style.cssText;
+    media.classList.add("is-loaded");
+    item.media.replaceWith(media);
+    item.media = media;
+  };
 
-    const loaded = await Promise.all(spec.files.map(loadMedia));
+  const loadFinal = async (item) => {
+    const { filename } = item;
+    const label = labelFor(filename);
+    const url = new URL(filename, imageBase).href;
 
-    // Show this group now instead of waiting for everything else.
-    for (const result of loaded.filter(Boolean)) {
-      const item = {
-        ...result,
-        group: spec,
-        angleSeed: Math.random() * 2 - 1,
-      };
-      place(item);
-      placed.push(item);
-      if (item.media.tagName === "VIDEO") videoObserver.observe(item.media);
+    if (videoFile.test(filename)) {
+      const video = document.createElement("video");
+      video.muted = video.defaultMuted = true;
+      video.loop = video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.preload = "metadata";
+      video.setAttribute("aria-label", label);
+
+      const loaded = await new Promise((resolve) => {
+        video.addEventListener(
+          "loadedmetadata",
+          () => resolve(true),
+          { once: true }
+        );
+        video.addEventListener("error", () => resolve(false), { once: true });
+        video.src = url;
+      });
+      if (!loaded) return;
+
+      replacePlaceholder(item, video);
+      videoObserver.observe(video);
+      return;
     }
 
-    return loadNextGroup();
+    const image = new Image();
+    image.alt = label;
+    image.draggable = false;
+    image.decoding = "async";
+
+    const loaded = await new Promise((resolve) => {
+      image.addEventListener("load", () => resolve(true), { once: true });
+      image.addEventListener("error", () => resolve(false), { once: true });
+      image.src = url;
+    });
+    if (!loaded) return;
+
+    if (typeof image.decode === "function") {
+      try {
+        await image.decode();
+      } catch {
+        // The image has loaded; display it even if decode() rejects.
+      }
+    }
+
+    replacePlaceholder(item, image);
   };
 
   reset();
   container.classList.add("is-ready");
-  for (let i = 0; i < parallelGroups; i += 1) loadNextGroup();
+
+  (async () => {
+    const itemGroups = (
+      await Promise.all(
+        groups.map(async (spec) => ({
+          spec,
+          items: (
+            await Promise.all(
+              spec.files.map((filename) => loadPlaceholder(spec, filename))
+            )
+          ).filter(Boolean),
+        }))
+      )
+    ).filter((group) => group.items.length);
+
+    for (const group of itemGroups) {
+      for (const item of group.items) {
+        item.angleSeed = Math.random() * 2 - 1;
+        place(item);
+        placed.push(item);
+      }
+    }
+
+    const queue = itemGroups.slice();
+    const loadNext = async () => {
+      while (queue.length) {
+        const group = queue.shift();
+        await Promise.all(group.items.map(loadFinal));
+      }
+    };
+
+    for (let i = 0; i < parallelGroups; i += 1) void loadNext();
+  })();
 
   // Relayout only when the width changes (mobile browsers fire resize while
   // scrolling).
