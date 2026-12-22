@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate assets/sketchbook-images.js from the sketchbook/media folder."""
+"""Regenerate sketchbook media dimensions and placeholder colours."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from media_info import (
     IMAGE_EXTENSIONS,
     MEDIA_EXTENSIONS,
     VIDEO_EXTENSIONS,
+    media_color,
     media_dimensions,
 )
 
@@ -48,6 +49,7 @@ def main() -> None:
     for key in sorted(groups, key=natural_key):
         files = sorted(groups[key], key=lambda path: natural_key(path.name))
         dimensions = {}
+        colors = {}
         for path in files:
             size = media_dimensions(path)
             if size is None:
@@ -60,12 +62,16 @@ def main() -> None:
                     "width": size[0],
                     "height": size[1],
                 }
+            color = media_color(path)
+            if color:
+                colors[path.name] = color
 
         payload.append(
             {
                 "key": key,
                 "files": [path.name for path in files],
                 "dimensions": dimensions,
+                "colors": colors,
             }
         )
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add or refresh width/height attributes on local media in HTML pages."""
+"""Add or refresh dimensions and placeholder colour on local media in HTML."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from media_info import MEDIA_EXTENSIONS, media_dimensions
+from media_info import MEDIA_EXTENSIONS, media_color, media_dimensions
 
 MEDIA_TAG = re.compile(
     r"""<(img|video)\b([^<>]*?)>""",
@@ -21,6 +21,10 @@ SRC_ATTRIBUTE = re.compile(
 )
 SIZE_ATTRIBUTE = re.compile(
     r"""\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)""",
+    re.IGNORECASE | re.DOTALL,
+)
+COLOR_ATTRIBUTE = re.compile(
+    r"""\s+data-preload-color\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)""",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -76,15 +80,21 @@ def _rewrite_tag(
 
     width = max(1, round(dimensions[0]))
     height = max(1, round(dimensions[1]))
+    color = media_color(media_path)
 
     cleaned = attributes.rstrip()
     self_closing = cleaned.endswith("/")
     if self_closing:
         cleaned = cleaned[:-1].rstrip()
-    cleaned = SIZE_ATTRIBUTE.sub("", cleaned).rstrip()
+    cleaned = SIZE_ATTRIBUTE.sub("", cleaned)
+    cleaned = COLOR_ATTRIBUTE.sub("", cleaned).rstrip()
     closing = " />" if self_closing else ">"
+    color_attribute = f' data-preload-color="{color}"' if color else ""
 
-    return f"<{tag}{cleaned} width=\"{width}\" height=\"{height}\"{closing}"
+    return (
+        f"<{tag}{cleaned}{color_attribute}"
+        f' width="{width}" height="{height}"{closing}'
+    )
 
 
 def update_html_file(html_path: Path, repo_root: Path) -> int:

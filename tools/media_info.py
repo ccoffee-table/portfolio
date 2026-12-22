@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read intrinsic dimensions of local image and video files."""
+"""Read intrinsic dimensions and dominant colours of local media files."""
 
 from __future__ import annotations
 
@@ -114,4 +114,100 @@ def media_dimensions(path: Path) -> tuple[int | float, int | float] | None:
         return image_dimensions(path)
     if suffix in VIDEO_EXTENSIONS:
         return video_dimensions(path)
+    return None
+
+
+def _dominant_color(pixels: list[tuple[int, int, int]]) -> str | None:
+    buckets: dict[tuple[int, int, int], list[int]] = {}
+
+    for red, green, blue in pixels:
+        key = (red >> 4, green >> 4, blue >> 4)
+        bucket = buckets.get(key)
+        if bucket is None:
+            buckets[key] = [1, red, green, blue]
+        else:
+            bucket[0] += 1
+            bucket[1] += red
+            bucket[2] += green
+            bucket[3] += blue
+
+    if not buckets:
+        return None
+
+    count, red, green, blue = max(buckets.values(), key=lambda entry: entry[0])
+    return "#{:02x}{:02x}{:02x}".format(
+        round(red / count),
+        round(green / count),
+        round(blue / count),
+    )
+
+
+def image_color(path: Path) -> str | None:
+    if path.suffix.lower() == ".svg":
+        return None
+
+    try:
+        with Image.open(path) as image:
+            image.seek(0)
+            image.thumbnail((64, 64))
+            pixels = [
+                (red, green, blue)
+                for red, green, blue, alpha in image.convert("RGBA").getdata()
+                if alpha > 32
+            ]
+    except (OSError, ValueError):
+        return None
+
+    return _dominant_color(pixels)
+
+
+def video_color(path: Path) -> str | None:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return None
+
+    size = 64
+    try:
+        result = subprocess.run(
+            [
+                ffmpeg,
+                "-v",
+                "error",
+                "-ss",
+                "0",
+                "-i",
+                str(path),
+                "-frames:v",
+                "1",
+                "-vf",
+                f"scale={size}:{size}",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-",
+            ],
+            capture_output=True,
+        )
+    except OSError:
+        return None
+
+    expected = size * size * 3
+    if result.returncode != 0 or len(result.stdout) < expected:
+        return None
+
+    data = result.stdout
+    pixels = [
+        (data[index], data[index + 1], data[index + 2])
+        for index in range(0, expected, 3)
+    ]
+    return _dominant_color(pixels)
+
+
+def media_color(path: Path) -> str | None:
+    suffix = path.suffix.lower()
+    if suffix in VIDEO_EXTENSIONS:
+        return video_color(path)
+    if suffix in IMAGE_EXTENSIONS:
+        return image_color(path)
     return None

@@ -66,12 +66,32 @@ body {
   align-self: var(--y, start);
   min-height: 100%;
   object-fit: cover;
+}
+
+.grid > .media-frame {
+  align-self: var(--y, start);
+  min-width: 0;
   background-color: var(--preload-color);
 }
 
-.grid > img.is-loaded,
-.grid > video.is-loaded {
+.grid > .media-frame > img,
+.grid > .media-frame > video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.grid > .media-frame.is-loaded {
   background-color: transparent;
+}
+
+.grid > .media-frame.is-loaded > img,
+.grid > .media-frame.is-loaded > video {
+  opacity: 1;
 }
 
 .nav {

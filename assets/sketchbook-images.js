@@ -15,6 +15,10 @@ window.SKETCHBOOK_GROUPS = [
         "width": 302,
         "height": 301
       }
+    },
+    "colors": {
+      "animals-01.gif": "#346b58",
+      "animals-02.webp": "#434952"
     }
   },
   {
@@ -27,6 +31,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 1600,
         "height": 550
       }
+    },
+    "colors": {
+      "boofhead.gif": "#ffffff"
     }
   },
   {
@@ -39,6 +46,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 1280,
         "height": 890
       }
+    },
+    "colors": {
+      "cosmo-police.png": "#050504"
     }
   },
   {
@@ -71,6 +81,13 @@ window.SKETCHBOOK_GROUPS = [
         "width": 150,
         "height": 206
       }
+    },
+    "colors": {
+      "dark-diver-01.webp": "#e9e9e9",
+      "dark-diver-02.webp": "#c7c7c7",
+      "dark-diver-03.webp": "#d4d3d4",
+      "dark-diver-04.webp": "#d6d6d6",
+      "dark-diver-05.webp": "#24224a"
     }
   },
   {
@@ -83,6 +100,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 342,
         "height": 354
       }
+    },
+    "colors": {
+      "dudley.gif": "#beb3b4"
     }
   },
   {
@@ -95,6 +115,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 600,
         "height": 314
       }
+    },
+    "colors": {
+      "incorporate-party.gif": "#ffffff"
     }
   },
   {
@@ -107,6 +130,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 876,
         "height": 1226
       }
+    },
+    "colors": {
+      "ingrid.webp": "#d4d6d9"
     }
   },
   {
@@ -119,6 +145,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 700,
         "height": 990
       }
+    },
+    "colors": {
+      "letters-from-lockdown.webp": "#171717"
     }
   },
   {
@@ -136,6 +165,10 @@ window.SKETCHBOOK_GROUPS = [
         "width": 230,
         "height": 426
       }
+    },
+    "colors": {
+      "mamias-01.webp": "#f5f4f5",
+      "mamias-02.webp": "#876519"
     }
   },
   {
@@ -148,6 +181,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 700,
         "height": 990
       }
+    },
+    "colors": {
+      "mesh-iii.webp": "#e9e3e4"
     }
   },
   {
@@ -160,6 +196,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 675,
         "height": 1019
       }
+    },
+    "colors": {
+      "pasteup.webp": "#ffffff"
     }
   },
   {
@@ -172,6 +211,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 363,
         "height": 284
       }
+    },
+    "colors": {
+      "pc98.webp": "#ced2ba"
     }
   },
   {
@@ -184,6 +226,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 382,
         "height": 672
       }
+    },
+    "colors": {
+      "runner.mp4": "#3c3c3c"
     }
   },
   {
@@ -206,6 +251,11 @@ window.SKETCHBOOK_GROUPS = [
         "width": 648,
         "height": 916
       }
+    },
+    "colors": {
+      "sassy-tarot-01.webp": "#050507",
+      "sassy-tarot-02.gif": "#fefffd",
+      "sassy-tarot-03.webp": "#fefefe"
     }
   },
   {
@@ -218,6 +268,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 320,
         "height": 568
       }
+    },
+    "colors": {
+      "shmup.gif": "#020304"
     }
   },
   {
@@ -230,6 +283,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 700,
         "height": 990
       }
+    },
+    "colors": {
+      "soup-group.webp": "#fb8b96"
     }
   },
   {
@@ -242,6 +298,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 589,
         "height": 829
       }
+    },
+    "colors": {
+      "speaking-of.webp": "#e7e7e7"
     }
   },
   {
@@ -254,6 +313,9 @@ window.SKETCHBOOK_GROUPS = [
         "width": 400,
         "height": 500
       }
+    },
+    "colors": {
+      "sword.gif": "#c2c3b9"
     }
   },
   {
@@ -271,6 +333,10 @@ window.SKETCHBOOK_GROUPS = [
         "width": 700,
         "height": 370
       }
+    },
+    "colors": {
+      "take-waters-01.webp": "#e3fa06",
+      "take-waters-02.gif": "#e7fc04"
     }
   }
 ];

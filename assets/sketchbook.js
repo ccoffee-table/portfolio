@@ -199,6 +199,9 @@
       media.style.left = media.style.top = "0";
       media.style.visibility = "hidden";
 
+      const color = spec.colors?.[filename];
+      if (color) media.style.setProperty("--preload-color", color);
+
       media.addEventListener(
         "load",
         () => {
